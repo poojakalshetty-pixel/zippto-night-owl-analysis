@@ -1,0 +1,9 @@
+CLEANING LOG
+Issue | Rows affected / Before | Fix | After
+City spellings | 13 distinct values in orders_raw | CASE mapping on LOWER(TRIM(city)): Bangalore/BLR -> Bengaluru, Bombay -> Mumbai, Gurgaon -> Gurugram, Hyd -> Hyderabad | 4 cities, 0 NULL
+Test orders | 917 rows (886 delivered, 31 cancelled) | is_test = 'False' | 339,332 rows
+UTC/IST mix | 102,224 rows (all legacy_pos) stamped UTC with Z; 238,025 app rows already IST | UTC + 5h30m = IST | all timestamps IST
+Duplicates | 3,702 extra rows in raw (3,685 after test removal; 17 were inside test rows). Some pairs app + legacy_pos, some same source. gmv, discount, delivery_fee and IST time identical in every pair (verified, 0 differences) | keep 1 row per order_id + status | 3,685 removed
+Refunds | 10,128 raw negative rows, standalone (0 matching DELIVERED order_ids) | kept as negative GMV; 123 exact duplicate copies removed | 10,005 rows
+Customers table city | 4 distinct cities | none needed | no change
+FINAL | 340,249 raw rows | all fixes combined | 335,647 clean rows (316,981 delivered, 8,661 cancelled, 10,005 refunded)
